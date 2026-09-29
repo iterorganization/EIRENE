@@ -779,6 +779,12 @@ C SWITCHING ON ADDITIONAL SURFACE CHECKING FOR BOUNDARY CELL ITRI OF B2 GRID
               IGJUM3(ITRI,I)=0
             endif
           END IF
+C  MAKE ACTIVE ADDITIONAL SURFACES VISIBLE FROM B2 PLASMA CELLS
+C  Wide-grid cells are all B2 cells, so block-3b surfaces must not be
+C  hidden by IGJUM3 just because they are not assigned to INMTI sides.
+          IF (IXTRI(ITRI).GT.0 .AND. IGJUM0(I).EQ.0) THEN
+            IGJUM3(ITRI,I)=0
+          END IF
         END DO
       END DO
 CVK END
