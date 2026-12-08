@@ -50,6 +50,11 @@ c    species scoring at surface, somewhere: ISPZ=LMETSPW(...)
 
       LOGICAL, PUBLIC, ALLOCATABLE, TARGET, SAVE ::
      L LMETSP(:), LMETSPW(:)
+C  LMETSP/LMETSPW are per-history markers: one copy per OpenMP thread
+C  in the private-tally scheme (allocated in EIRENE_SETUP_PRIVATE_TALLIES)
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) && !defined(EIRENE_SHARED_TALLIES) )
+!$OMP  THREADPRIVATE(LMETSP,LMETSPW)
+#endif
 
       LOGICAL, PUBLIC, POINTER, SAVE ::
      l LMETSP2(:,:), LMETSPW2(:,:)

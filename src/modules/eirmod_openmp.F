@@ -16,6 +16,8 @@
       USE EIRMOD_CUPD
       USE EIRMOD_PARMMOD
       USE EIRMOD_PRECISION
+      USE EIRMOD_CESTIM, ONLY: ESTV, ESTS, ESTIMV, ESTIMS,
+     .                         EIRENE_ALLOC_CESTIM_THREAD
 #ifdef USE_EXT_OPENMP
       USE EIRMOD_SPUTER, ONLY: ETH,Q,M2M1,ES,ETF
 #endif
@@ -29,7 +31,11 @@
       PRIVATE
 
       PUBLIC :: EIRENE_INIT_OPENMP, EIRENE_PREPARE_OPENMP,
-     .          EIRENE_DEALLOCATE_OPENMP
+     .          EIRENE_DEALLOCATE_OPENMP,
+     .          EIRENE_REDUCE_TALLIES_OPENMP,
+     .          EIRENE_OMP_TIMER_START, EIRENE_OMP_TIMER_COUNT,
+     .          EIRENE_OMP_TIMER_STOP, EIRENE_OMP_TIMER_REPORT,
+     .          EIRENE_OMP_TIMER_LAP
 
       INTEGER, PUBLIC, SAVE :: EIRENE_ITHREAD, EIRENE_NTHREADS
       LOGICAL, PUBLIC, SAVE :: LGEXIT
@@ -38,6 +44,21 @@
 !$OMP THREADPRIVATE(EIRENE_ITHREAD,EIRENE_NTHREADS)
 !$OMP THREADPRIVATE(LGEXIT)
 #endif
+
+C  Private-tally scheme: shared table of every thread's tally storage,
+C  used to sum the thread copies after each stratum.
+C  Entry 0 is the master's ESTIMV/ESTIMS (the arrays used for output).
+      TYPE :: EIRENE_TALLY_REF
+        REAL(DP), POINTER :: V(:,:) => NULL()
+        REAL(DP), POINTER :: S(:,:) => NULL()
+      END TYPE EIRENE_TALLY_REF
+      TYPE(EIRENE_TALLY_REF), ALLOCATABLE, SAVE :: TALLY_REF(:)
+
+C  Per-thread timing of the particle loop (diagnostics, one line per
+C  stratum). Second index = thread; first index pads to 64 bytes.
+      REAL(DP), ALLOCATABLE, SAVE :: OMPT_T(:,:)
+      INTEGER, ALLOCATABLE, SAVE :: OMPT_N(:,:)
+      REAL(DP), SAVE :: OMPT_RED = 0._DP
 
 cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 c     ym shared variables used as buffer to initialize private pointer variables
@@ -119,6 +140,18 @@ c     ym copyin does not work for allocatable pointer arrrays
 #endif
 #if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) )
         CALL EIRENE_ALLOCATE_OPENMP()
+#endif
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) && !defined(EIRENE_SHARED_TALLIES) )
+        CALL EIRENE_SETUP_PRIVATE_TALLIES()
+#endif
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) )
+!$OMP SINGLE
+        IF (ALLOCATED(OMPT_T)) DEALLOCATE(OMPT_T, OMPT_N)
+        ALLOCATE(OMPT_T(8,0:EIRENE_NTHREADS-1))
+        ALLOCATE(OMPT_N(16,0:EIRENE_NTHREADS-1))
+        OMPT_T = 0._DP
+        OMPT_N = 0
+!$OMP END SINGLE
 #endif
 #if ( defined(USE_EXT_OPENMP) && !defined(USE_OPENMP) )
       ENDIF
@@ -490,6 +523,182 @@ c     ym make sure the clast variables do not take exotic values
       RETURN
       END SUBROUTINE EIRENE_DEALLOCATE_BUFFERS_OPENMP
 #endif
+
+
+!!! Private-tally scheme (internal parallel region only).
+!!! Every thread other than the master gets its own copy of the volume
+!!! and surface tally arrays; all tally pointers of that thread point there.
+!!! Must be called by all threads of the parallel region.
+      SUBROUTINE EIRENE_SETUP_PRIVATE_TALLIES
+      INTEGER :: IT
+
+!$OMP SINGLE
+      IF (ALLOCATED(TALLY_REF)) THEN
+        IF (SIZE(TALLY_REF) /= EIRENE_NTHREADS) DEALLOCATE(TALLY_REF)
+      END IF
+      IF (.NOT.ALLOCATED(TALLY_REF))
+     .  ALLOCATE(TALLY_REF(0:EIRENE_NTHREADS-1))
+      DO IT=0,EIRENE_NTHREADS-1
+        NULLIFY(TALLY_REF(IT)%V, TALLY_REF(IT)%S)
+      END DO
+!$OMP END SINGLE
+
+      IF (EIRENE_ITHREAD > 0) THEN
+        CALL EIRENE_ALLOC_CESTIM_THREAD()
+C  safety net: a worker must never score into the master's arrays
+        IF (ASSOCIATED(ESTV, ESTIMV) .OR. ASSOCIATED(ESTS, ESTIMS)) THEN
+          WRITE (*,*) 'EIRENE_SETUP_PRIVATE_TALLIES: thread ',
+     .                EIRENE_ITHREAD,' shares master tally storage'
+          STOP 'EIRENE_SETUP_PRIVATE_TALLIES'
+        END IF
+        TALLY_REF(EIRENE_ITHREAD)%V => ESTV
+        TALLY_REF(EIRENE_ITHREAD)%S => ESTS
+C  per-history species markers (thread-private)
+        IF (ALLOCATED(LMETSP)) THEN
+          IF (SIZE(LMETSP) /= NSPZTOT) DEALLOCATE(LMETSP)
+        END IF
+        IF (ALLOCATED(LMETSPW)) THEN
+          IF (SIZE(LMETSPW) /= NSPZTOTW) DEALLOCATE(LMETSPW)
+        END IF
+        IF (.NOT.ALLOCATED(LMETSP)) ALLOCATE(LMETSP(NSPZTOT))
+        IF (.NOT.ALLOCATED(LMETSPW)) ALLOCATE(LMETSPW(NSPZTOTW))
+        LMETSP  = .FALSE.
+        LMETSPW = .FALSE.
+      ELSE
+        TALLY_REF(0)%V => ESTIMV
+        TALLY_REF(0)%S => ESTIMS
+      END IF
+
+!$OMP BARRIER
+!$OMP MASTER
+      write(iunout,'(A,I4,A,F10.1,A)')
+     .  ' OpenMP: private tallies, ',EIRENE_NTHREADS-1,
+     .  ' extra copies of ',
+     .  REAL(SIZE(ESTIMV)+SIZE(ESTIMS),DP)*8._DP/1.D6,
+     .  ' MB each'
+!$OMP END MASTER
+
+      RETURN
+      END SUBROUTINE EIRENE_SETUP_PRIVATE_TALLIES
+
+!!! Sum the per-thread tally copies into the master's ESTIMV/ESTIMS.
+!!! Must be called by all threads, inside the parallel region, after the
+!!! particle loop of a stratum and before the master post-processes it.
+!!! Thread copies are not zeroed here: EIRENE_CLEAR_STRATUM does that
+!!! at the start of the next stratum.
+      SUBROUTINE EIRENE_REDUCE_TALLIES_OPENMP
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) && !defined(EIRENE_SHARED_TALLIES) )
+      INTEGER :: I, J, IT, N1, N2
+      REAL(DP), POINTER :: P0(:,:), PT(:,:)
+
+      REAL(DP) :: TR0
+
+      IF (EIRENE_NTHREADS <= 1) RETURN
+
+!$OMP BARRIER
+!$OMP MASTER
+      TR0 = OMP_GET_WTIME()
+!$OMP END MASTER
+C  volume tallies, split over cells
+      P0 => TALLY_REF(0)%V
+      N1 = SIZE(P0,1)
+      N2 = SIZE(P0,2)
+!$OMP DO SCHEDULE(STATIC)
+      DO J=1,N2
+        DO IT=1,EIRENE_NTHREADS-1
+          PT => TALLY_REF(IT)%V
+          DO I=1,N1
+            P0(I,J)=P0(I,J)+PT(I,J)
+          END DO
+        END DO
+      END DO
+!$OMP END DO NOWAIT
+C  surface tallies, split over surfaces
+      P0 => TALLY_REF(0)%S
+      N1 = SIZE(P0,1)
+      N2 = SIZE(P0,2)
+!$OMP DO SCHEDULE(STATIC)
+      DO J=1,N2
+        DO IT=1,EIRENE_NTHREADS-1
+          PT => TALLY_REF(IT)%S
+          DO I=1,N1
+            P0(I,J)=P0(I,J)+PT(I,J)
+          END DO
+        END DO
+      END DO
+!$OMP END DO
+!$OMP MASTER
+      OMPT_RED = OMP_GET_WTIME() - TR0
+!$OMP END MASTER
+#endif
+      RETURN
+      END SUBROUTINE EIRENE_REDUCE_TALLIES_OPENMP
+
+
+!!! Particle-loop timing per thread (diagnostics).
+!!! START: all threads, just before the particle loop.
+      SUBROUTINE EIRENE_OMP_TIMER_START
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) )
+      OMPT_T(1,EIRENE_ITHREAD) = OMP_GET_WTIME()
+      OMPT_T(2,EIRENE_ITHREAD) = 0._DP
+      OMPT_N(1,EIRENE_ITHREAD) = 0
+#endif
+      RETURN
+      END SUBROUTINE EIRENE_OMP_TIMER_START
+
+!!! COUNT: once per history, inside the particle loop.
+      SUBROUTINE EIRENE_OMP_TIMER_COUNT
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) )
+      OMPT_N(1,EIRENE_ITHREAD) = OMPT_N(1,EIRENE_ITHREAD) + 1
+#endif
+      RETURN
+      END SUBROUTINE EIRENE_OMP_TIMER_COUNT
+
+!!! LAP: end of every history (terminal statement of the particle loop).
+      SUBROUTINE EIRENE_OMP_TIMER_LAP
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) )
+      OMPT_T(3,EIRENE_ITHREAD) = OMP_GET_WTIME()
+#endif
+      RETURN
+      END SUBROUTINE EIRENE_OMP_TIMER_LAP
+
+!!! STOP: all threads, after the worksharing loop.
+!!! Busy time = end of the thread's last history - loop start; this
+!!! excludes any synchronisation inside the OpenMP runtime at loop end.
+      SUBROUTINE EIRENE_OMP_TIMER_STOP
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) )
+      IF (OMPT_N(1,EIRENE_ITHREAD) > 0) THEN
+        OMPT_T(2,EIRENE_ITHREAD) = OMPT_T(3,EIRENE_ITHREAD)
+     .                           - OMPT_T(1,EIRENE_ITHREAD)
+      ELSE
+        OMPT_T(2,EIRENE_ITHREAD) = 0._DP
+      END IF
+#endif
+      RETURN
+      END SUBROUTINE EIRENE_OMP_TIMER_STOP
+
+!!! REPORT: master only, after the loop and the tally reduction.
+      SUBROUTINE EIRENE_OMP_TIMER_REPORT(ISTRA)
+      INTEGER, INTENT(IN) :: ISTRA
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) )
+      INTEGER :: IT
+      REAL(DP) :: TMIN, TMAX, TAVG
+      TMIN = MINVAL(OMPT_T(2,:))
+      TMAX = MAXVAL(OMPT_T(2,:))
+      TAVG = SUM(OMPT_T(2,:))/REAL(EIRENE_NTHREADS,DP)
+      WRITE (iunout,'(A,I4,A,3F10.3,A,F8.3,A,F8.4)')
+     .  ' OMPTIME stratum',ISTRA,' busy min/avg/max [s]',TMIN,TAVG,TMAX,
+     .  '  imbalance max/avg',TMAX/MAX(TAVG,1.D-30),
+     .  '  reduce [s]',OMPT_RED
+      WRITE (iunout,'(A,I4,A,64(1X,F8.3))')
+     .  ' OMPTIME stratum',ISTRA,' busy per thread [s]',
+     .  (OMPT_T(2,IT),IT=0,EIRENE_NTHREADS-1)
+      WRITE (iunout,'(A,I4,A,64(1X,I8))')
+     .  ' OMPTIME stratum',ISTRA,' particles/thread   ',
+     .  (OMPT_N(1,IT),IT=0,EIRENE_NTHREADS-1)
+#endif
+      RETURN
+      END SUBROUTINE EIRENE_OMP_TIMER_REPORT
 
       SUBROUTINE EIRENE_CHECK_STDEV
       IMPLICIT NONE

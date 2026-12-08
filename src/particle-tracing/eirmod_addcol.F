@@ -332,14 +332,14 @@ C  UPDATE FLUXES (DO NOT SET WEIGHT=0.D0) AND ABSORB PARTICLE
           WRITE (iunout,*) 'ABSORB PARTICLE: NPANU ',NPANU
         ENDIF
         IF (LSPUMP) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
           SPUMP(ISPZ,MSURF)=SPUMP(ISPZ,MSURF)+WEIGHT
         ENDIF
         IF (MSURFG.GT.0) THEN
           IF (LSPUMP) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             SPUMP(ISPZ,MSURFG)=SPUMP(ISPZ,MSURFG)+WEIGHT
@@ -381,14 +381,14 @@ C  DO NOT UPDATE FLUXES (SET WEIGHT=0.D0)
         CALL EIRENE_MASR3 ('VELX,VELY,VELZ          ',VELX,VELY,VELZ)
         CALL EIRENE_MASR3 ('VEL,WEIGHT,E0           ',VEL,WEIGHT,E0)
         IF (LSPUMP) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
           SPUMP(ISPZ,MSURF)=SPUMP(ISPZ,MSURF)+WEIGHT
         ENDIF
         IF (MSURFG.GT.0) THEN
           IF (LSPUMP) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             SPUMP(ISPZ,MSURFG)=SPUMP(ISPZ,MSURFG)+WEIGHT
@@ -441,14 +441,14 @@ C  DO NOT UPDATE FLUXES (SET WEIGHT=0.D0)
         CALL EIRENE_MASR3 ('VELX,VELY,VELZ          ',VELX,VELY,VELZ)
         CALL EIRENE_MASR3 ('VEL,WEIGHT,E0           ',VEL,WEIGHT,E0)
         IF (LSPUMP) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
           SPUMP(ISPZ,MSURF)=SPUMP(ISPZ,MSURF)+WEIGHT
         ENDIF
         IF (MSURFG.GT.0) THEN
           IF (LSPUMP) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             SPUMP(ISPZ,MSURFG)=SPUMP(ISPZ,MSURFG)+WEIGHT

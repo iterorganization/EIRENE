@@ -165,7 +165,7 @@ cdr currently: arbitrary 1.5*Tiin(1,...)
 C
 C  UPDATE ESTIMATORS EIIO,EIPL
 
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
         EIIO(NCELLT)=EIIO(NCELLT)+WEIGHT*(E0NEW-E0OLD)
@@ -178,7 +178,7 @@ cdr
         FNUI = SUM(FNUIAR(1:NPLSI))  ! CDR THIS SUM SHOULD BE KNOWN
                                      !     FROM CALLING ROUTINE
         DO IPL = 1, NPLSI
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
           EIPL(IPL,NCELLT)=EIPL(IPL,NCELLT)-EWG*FNUIAR(IPL)/FNUI

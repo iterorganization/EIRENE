@@ -924,10 +924,18 @@ csw
 #if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) )
           call eirene_check_exit
 !$OMP BARRIER
+          CALL EIRENE_OMP_TIMER_START()
 #endif
 C  PARTICLE LOOP WITHIN STRATUM ISTRA
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
-!$OMP  DO REDUCTION(.OR.:LMETSPW,LMETSP)
+C  (private-tally scheme: LMETSP/LMETSPW are THREADPRIVATE, no reduction)
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) && !defined(EIRENE_SHARED_TALLIES) )
+!$OMP  DO SCHEDULE(RUNTIME)
+!$OMP& REDUCTION(+:XMCP)
+!$OMP& PRIVATE(I,J,IN,ISPC,INODES,ISEED_IPTSI,IDUMRAN)
+!$OMP& PRIVATE(SECND1,SECND2,SECDEL)
+#elif ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP  DO SCHEDULE(RUNTIME)
+!$OMP& REDUCTION(.OR.:LMETSPW,LMETSP)
 !$OMP& REDUCTION(+:XMCP)
 !$OMP& PRIVATE(I,J,IN,ISPC,INODES,ISEED_IPTSI,IDUMRAN)
 !$OMP& PRIVATE(SECND1,SECND2,SECDEL)
@@ -938,6 +946,9 @@ C  PARTICLE LOOP WITHIN STRATUM ISTRA
 !pb#ifdef USE_OPENMP
             IF(LGABORT) cycle
 !pb#endif
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) )
+            CALL EIRENE_OMP_TIMER_COUNT()
+#endif
 
             call calstr_progress_message(iptsi, istra, nparts_loc)
 C  SOME PREPARATORY WORK, ONCE FOR EACH NEW PARTICLE HISTORY
@@ -1235,10 +1246,24 @@ C
               if (secdel.gt.0.1)
      .          write (iunout,*) 'LONG HISTORY ',npanu,secdel
             ENDIF
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) )
+C  terminal statement records when this thread finished its last history
+  100     CALL EIRENE_OMP_TIMER_LAP()
+#else
   100     CONTINUE    !  nparts_loc(istra)
+#endif
 
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) )
+!$OMP END DO NOWAIT
+          CALL EIRENE_OMP_TIMER_STOP()
+!$OMP BARRIER
+#elif ( defined(USE_EXT_OPENMP) )
 !$OMP END DO
+#endif
+
+C  sum the private tally copies of all threads into ESTIMV/ESTIMS
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) && !defined(EIRENE_SHARED_TALLIES) )
+          CALL EIRENE_REDUCE_TALLIES_OPENMP()
 #endif
 
           IF (.NOT.LGABORT) THEN
@@ -1256,6 +1281,9 @@ C
             call system_clock (itimend, itimrate)
             timused=real(itimend-itimstart,DP)/REAL(itimrate,DP)
             CALL EIRENE_MASR1('TIMUSED ',TIMUSED)
+#if ( defined(USE_OPENMP) && !defined(USE_EXT_OPENMP) )
+            CALL EIRENE_OMP_TIMER_REPORT(ISTRA)
+#endif
 
             IF (NPRNLI.GT.0) THEN
               WRITE (iunout,*) 'M.C. HISTORIES THAT SCORED AT CENSUS'

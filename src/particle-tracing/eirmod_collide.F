@@ -321,7 +321,7 @@ C  NET PRE- AND POST-COLLISION ESTIMATOR FOR EXPL AND EXEL
         IF (IESTEI(IREI,3).NE.0) THEN
 C  score loss of incoming test particle energy
           IF (LEXX) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             EXX(NCELL)=EXX(NCELL)-WEIGHT*E0
@@ -336,8 +336,8 @@ cdr  It only happens to be correct if the post-collision bulk species are all th
 cdr  because then esigei is the total for this species.
 cdr  For atomic test particles this error should not matter.
               IPL=IPPLEI(IREI,IP)
-              LOGPLS(IPL,ISTRA)=.TRUE.
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+              IF (.NOT.LOGPLS(IPL,ISTRA)) LOGPLS(IPL,ISTRA)=.TRUE.
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               EXPL(IPL,NCELL)=EXPL(IPL,NCELL)+WEIGHT*ESIGEI(IREI,4)
@@ -345,7 +345,7 @@ cdr  For atomic test particles this error should not matter.
             END DO
           END IF
           IF (LEXEL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             EXEL(NCELL)=EXEL(NCELL)+WEIGHT*ESIGEI(IREI,5)
@@ -493,21 +493,21 @@ C         ACCOUNT FOR POST-COLLISION CONTRIBUTIONS
         IF (IESTEI(IREI,3).NE.0) THEN
           IF (ITYP.EQ.1) THEN
             IF (LEXAT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               EXAT(NCELL)=EXAT(NCELL)+WEIGHT*E0
             ENDIF
           ELSEIF (ITYP.EQ.2) THEN
             IF (LEXML) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               EXML(NCELL)=EXML(NCELL)+WEIGHT*E0
             ENDIF
           ELSEIF (ITYP.EQ.3) THEN
             IF (LEXIO) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               EXIO(NCELL)=EXIO(NCELL)+WEIGHT*E0
@@ -728,7 +728,7 @@ C
             IF (IESTCX(IRCX,1).NE.0) THEN
 C  pre-collision estimator, iold, nold, iplso
               IF (LPXX) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PXX(IOLD,NCELL) =PXX(IOLD,NCELL)-WGHTO
@@ -736,7 +736,7 @@ C  pre-collision estimator, iold, nold, iplso
                 IF (LSCX) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                   PXX2(1:NDXX,0:NDXX) => PXX(:,NCELL)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PXX2(IOLD,IOLD)=PXX2(IOLD,IOLD)-WGHTO
@@ -744,7 +744,7 @@ C  pre-collision estimator, iold, nold, iplso
                   LMETSP2(IOLD,0) = .TRUE.
                   LMETSP2(IOLD,IOLD) = .TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PXX(IOLD+IOLD*NDXX,NCELL)=
@@ -755,7 +755,7 @@ C  pre-collision estimator, iold, nold, iplso
                 END IF
               END IF
               IF (LPXPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PXPL(IPLSO,NCELL)=PXPL(IPLSO,NCELL)-WEIGHT
@@ -763,7 +763,7 @@ C  pre-collision estimator, iold, nold, iplso
                 IF (LSCX) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                   PXPL2(1:NPLS,0:NDXX) => PXPL(:,NCELL)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PXPL2(IPLSO,IOLD)=PXPL2(IPLSO,IOLD)-WEIGHT
@@ -771,7 +771,7 @@ C  pre-collision estimator, iold, nold, iplso
                   LMETSP2(IPLSO,0) = .TRUE.
                   LMETSP2(IPLSO,IOLD) = .TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PXPL(IPLSO+IOLD*NPLS,NCELL)=
@@ -782,7 +782,7 @@ C  pre-collision estimator, iold, nold, iplso
                 END IF
               END IF
               IF (LPXEL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PXEL(NCELL)      =PXEL(NCELL)-WEIGHT
@@ -791,7 +791,7 @@ C  pre-collision estimator, iold, nold, iplso
 C  post-collision estimator
 C  IATMN: ATOM SPECIES AFTER CX
               IF (LPXAT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PXAT(IATMN,NCELL)=PXAT(IATMN,NCELL)+WEIGHT
@@ -799,7 +799,7 @@ C  IATMN: ATOM SPECIES AFTER CX
                 IF (LSCX) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                   PXAT2(1:NATM,0:NDXX) => PXAT(:,NCELL)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PXAT2(IATMN,IOLD)=PXAT2(IATMN,IOLD)+WEIGHT
@@ -807,7 +807,7 @@ C  IATMN: ATOM SPECIES AFTER CX
                   LMETSP2(IATMN,0) = .TRUE.
                   LMETSP2(IATMN,IOLD) = .TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PXAT(IATMN+IOLD*NATM,NCELL)=
@@ -822,7 +822,7 @@ C  IATMN: ATOM SPECIES AFTER CX
 C  IPLSN: ION SPECIES AFTER CX
                 IPLSN=N2NDX(IRCX,2)
                 IF (LPXPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PXPL(IPLSN,NCELL)=PXPL(IPLSN,NCELL)+WGHTO
@@ -830,7 +830,7 @@ C  IPLSN: ION SPECIES AFTER CX
                   IF (LSCX) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                     PXPL2(1:NPLS,0:NDXX) => PXPL(:,NCELL)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PXPL2(IPLSN,IOLD)=PXPL2(IPLSN,IOLD)+WGHTO
@@ -839,7 +839,7 @@ C  IPLSN: ION SPECIES AFTER CX
                     LMETSP2(IPLSN,0) = .TRUE.
                     LMETSP2(IPLSN,IOLD) = .TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PXPL(IPLSN+IOLD*NPLS,NCELL)=
@@ -850,7 +850,7 @@ C  IPLSN: ION SPECIES AFTER CX
                   END IF
                 END IF
                 IF (LPXEL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PXEL(NCELL)      =PXEL(NCELL)+WGHTO
@@ -865,19 +865,19 @@ cdr  col estim. particle tally, but second secondary is not a bulk ion
 c  collision estimator for CX energy exchange tallies
             IF (IESTCX(IRCX,3).NE.0) THEN
               IF (LEXX) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 EXX(NCELL)=EXX(NCELL)-E0O*WGHTO
               ENDIF
               IF (LEXAT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 EXAT(NCELL)=EXAT(NCELL)+E0*WEIGHT
               ENDIF
               IF (LEXPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 EXPL(IPLSO,NCELL)=EXPL(IPLSO,NCELL)-E0*WEIGHT
@@ -886,7 +886,7 @@ c  collision estimator for CX energy exchange tallies
               IF (N2NDX(IRCX,1).EQ.4) THEN
                 IF (LEXPL) THEN
                   IPLSN=N2NDX(IRCX,2)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   EXPL(IPLSN,NCELL)=EXPL(IPLSN,NCELL)+E0O*WGHTO
@@ -918,7 +918,7 @@ csig  setting "SIGNUM" removed
 C  ASSUME: OLD (INCIDENT) FIELD PARTICLE VELOCITY WAS EQUAL TO NEW TEST PARTICLE VELOCITY
 C          Scattering angle = PI in COM.
 C  remove its momentum from field particles
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   MXPL_VEC(KKK+IPLSO,NCELL)=MXPL_VEC(KKK+IPLSO,NCELL)-
@@ -939,7 +939,7 @@ C          Scattering angle = PI in COM. Exchange of identity
 cdr  unused, new mass?
 c                   M0_O(ICO)=V0_O(ICO)*AMUA*RMASSX
                     MP_N(ICO)=V0_O(ICO)*AMUA*RMASSP(IPLSN)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     MXPL_VEC(KKK+IPLSN,NCELL)=MXPL_VEC(KKK+IPLSN,NCELL)+
@@ -1202,12 +1202,12 @@ C  UPDATE COLLISION ESTIMATOR CONTRIBUTION
 C  ASSUME, AS BEFORE, NO CHANGE IN SPECIES/TYPE
         IF (IESTEL(IREL,1).NE.0) THEN
           IF (LPXX) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             PXX(IOLD,NCELL) =PXX(IOLD,NCELL)-WGHTO
 c  IOLD=INEW for EL processes
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             PXX(INEW,NCELL) =PXX(INEW,NCELL)+WEIGHT
@@ -1217,11 +1217,11 @@ c  NOLD=NNEW for EL processes
             IF (LSCX) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
               PXX2(1:NDXX,0:NDXX) => PXX(:,NCELL)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               PXX2(IOLD,IOLD)=PXX2(IOLD,IOLD)-WGHTO
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               PXX2(INEW,IOLD)=PXX2(INEW,IOLD)+WEIGHT
@@ -1231,12 +1231,12 @@ c  NOLD=NNEW for EL processes
               LMETSP2(IOLD,IOLD) = .TRUE.
               LMETSP2(INEW,IOLD) = .TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               PXX(IOLD+IOLD*NDXX,NCELL)=
      .         PXX(IOLD+IOLD*NDXX,NCELL)-WGHTO
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               PXX(INEW+IOLD*NDXX,NCELL)=
@@ -1253,13 +1253,13 @@ c  UPDATE NET collision estimator for EL energy exchange tallies
         IF (IESTEL(IREL,3).NE.0) THEN
           EDEL=E0O*WGHTO-E0*WEIGHT
           IF (LEXX) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             EXX(NCELL)      =EXX(NCELL)-EDEL
           ENDIF
           IF (LEXPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             EXPL(IPLS,NCELL) =EXPL(IPLS,NCELL)+EDEL
@@ -1278,7 +1278,7 @@ C  SET THE POST-COLLISION TEST PARTICLE VELOCITY WRT. B FIELD
 C
               VDEL(ICO)=M0_O(ICO)*WGHTO-M0_N(ICO)*WEIGHT
 csig  remove evaluation of parameter SIGNUM here.
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               MXPL_VEC(KKK+IPLS,NCELL)=MXPL_VEC(KKK+IPLS,NCELL)+
@@ -1335,7 +1335,7 @@ C  PRE- AND POST-COLLISION ESTIMATOR FOR EXPL AND EXEL
         IF (IESTPI(IRPI,3).NE.0) THEN
 C  score loss of incoming test particle energy
           IF (LEXX) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             EXX(NCELL)=EXX(NCELL)-WEIGHT*E0
@@ -1347,8 +1347,8 @@ cdr EXAT, EXML, EXIO : SCORE EXACT GAINS LATER.
             DO IP=1,IPPLPI(IRPI,0)
 cdr: this is incorrect. esigpi must be split into ipl secondaries
               IPL=IPPLPI(IRPI,IP)
-              LOGPLS(IPL,ISTRA)=.TRUE.
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+              IF (.NOT.LOGPLS(IPL,ISTRA)) LOGPLS(IPL,ISTRA)=.TRUE.
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               EXPL(IPL,NCELL)=EXPL(IPL,NCELL)+WEIGHT*ESIGPI(IRPI,4)
@@ -1356,7 +1356,7 @@ cdr: this is incorrect. esigpi must be split into ipl secondaries
             END DO
           END IF
           IF (LEXEL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             EXEL(NCELL)=EXEL(NCELL)+WEIGHT*ESIGPI(IRPI,5)
@@ -1460,21 +1460,21 @@ C  NEW TYP: ITYP
         IF (IESTPI(IRPI,3).NE.0) THEN
           IF (ITYP.EQ.1) THEN
             IF (LEXAT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               EXAT(NCELL)=EXAT(NCELL)+WEIGHT*E0
             ENDIF
           ELSEIF (ITYP.EQ.2) THEN
             IF (LEXML) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               EXML(NCELL)=EXML(NCELL)+WEIGHT*E0
             ENDIF
           ELSEIF (ITYP.EQ.3) THEN
             IF (LEXIO) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               EXIO(NCELL)=EXIO(NCELL)+WEIGHT*E0
@@ -1536,13 +1536,13 @@ cdr  contained in UPDATE.f and called from there.
       INTEGER, INTENT(IN) :: NSPZ2
 
       IF (LPGENX) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
         PGENX(NCELL)=PGENX(NCELL)-PWGHT
       ENDIF
       IF (LEGENX) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
         EGENX(NCELL)=EGENX(NCELL)-EWGHT
@@ -1553,7 +1553,7 @@ C  THE LOCAL B FIELD: KNOWN ALREADY FROM INITIALISATION
         V0_N(0)=VEL*(VELX*BX(0)+VELY*BY(0)+VELZ*BZ(0))
 c  Mass of post-collision test particle is the same as pre-collision mass RMASSX
         M0_N(0)=V0_N(0)*AMUA*RMASSX
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
         VGENX(NCELL)=VGENX(NCELL)-PWGHT*M0_N(0)

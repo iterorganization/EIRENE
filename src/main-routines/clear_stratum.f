@@ -1,6 +1,7 @@
       SUBROUTINE EIRENE_CLEAR_STRATUM
 C
 C  CLEAR WORK AREA FOR THIS STRATUM
+C  (called by every OpenMP thread: each clears its own tally copies)
 C
       USE EIRMOD_PRECISION
       USE EIRMOD_PARMMOD
@@ -14,8 +15,8 @@ C
 
       IESTR=-1
 C  TALLIES
-      ESTIMV=0.
-      ESTIMS=0.
+      ESTV=0._DP
+      ESTS=0._DP
       DO ISPC=1,NADSPC
         ESTIML(ISPC)%SPC = 0._DP
         ESTIML(ISPC)%SPCS = 0._DP

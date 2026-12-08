@@ -516,7 +516,7 @@ C  DETERMINE THE REMAINING PARTICLE PARAMETERS
         MSURF=NLIM+NSTS
         IF ( MRSURF.NE.0 ) THEN
 C Surface source
-          NLSRF(ISTRA)=.TRUE.
+          IF (.NOT.NLSRF(ISTRA)) NLSRF(ISTRA)=.TRUE.
         ENDIF
 C
 C  UNLESS ONE-BY-ONE RE-LAUNCH, WE MUST
@@ -542,7 +542,7 @@ C Volume source
 !$OMP ATOMIC
 #endif
             ETOTA(ISTRA)=ETOTA(ISTRA)+E0*WEIGHT
-            LOGATM(IATM,ISTRA)=.TRUE.
+            IF (.NOT.LOGATM(IATM,ISTRA)) LOGATM(IATM,ISTRA)=.TRUE.
           CASE( 2 )
 C Volume source
 #if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
@@ -553,7 +553,7 @@ C Volume source
 !$OMP ATOMIC
 #endif
             ETOTM(ISTRA)=ETOTM(ISTRA)+E0*WEIGHT
-            LOGMOL(IMOL,ISTRA)=.TRUE.
+            IF (.NOT.LOGMOL(IMOL,ISTRA)) LOGMOL(IMOL,ISTRA)=.TRUE.
           CASE( 3 )
 C Volume source
 #if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
@@ -564,7 +564,7 @@ C Volume source
 !$OMP ATOMIC
 #endif
             ETOTI(ISTRA)=ETOTI(ISTRA)+E0*WEIGHT
-            LOGION(IION,ISTRA)=.TRUE.
+            IF (.NOT.LOGION(IION,ISTRA)) LOGION(IION,ISTRA)=.TRUE.
           CASE( 4 )
 C Surface source parameter set below
 C add part for volume source (see above), i.e. check whether needed or
@@ -579,7 +579,7 @@ C Volume source
 !$OMP ATOMIC
 #endif
             ETOTPH(ISTRA)=ETOTPH(ISTRA)+E0*WEIGHT
-            LOGPHOT(IPHOT,ISTRA)=.TRUE.
+            IF (.NOT.LOGPHOT(IPHOT,ISTRA)) LOGPHOT(IPHOT,ISTRA)=.TRUE.
           CASE DEFAULT
             WRITE (iunout,*) 'ERROR IN LOCATE, CALL EIRENE_EXIT'
             WRITE (iunout,*) 'INVALID ITYP ON CENSUS'
@@ -1242,7 +1242,7 @@ C
             GOTO 998
           ENDIF
 
-          LOGATM(IATM,ISTRA)=.TRUE.
+          IF (.NOT.LOGATM(IATM,ISTRA)) LOGATM(IATM,ISTRA)=.TRUE.
           IF (EMAX.GT.0) THEN
             E0=EMAX
             VEL=SQRT(E0)*RSQDVA(IATM)
@@ -1338,7 +1338,7 @@ C
             GOTO 998
           ENDIF
 C
-          LOGMOL(IMOL,ISTRA)=.TRUE.
+          IF (.NOT.LOGMOL(IMOL,ISTRA)) LOGMOL(IMOL,ISTRA)=.TRUE.
           IF (EMAX.GT.0.D0) THEN
 C  MONOENERGETIC DISTRIBUTION
             E0=EMAX
@@ -1474,7 +1474,7 @@ C   NO SHEATH POTENTIAL TO BE ADDED
             ESHET=0.
           ENDIF
 
-          LOGION(IION,ISTRA)=.TRUE.
+          IF (.NOT.LOGION(IION,ISTRA)) LOGION(IION,ISTRA)=.TRUE.
           IF (EMAX.GT.0.D0) THEN
 C  CONSTANT VELOCITY
             E0=EMAX
@@ -1625,7 +1625,7 @@ C
             CRTY=-CRTY
             CRTZ=-CRTZ
 C
-            LOGPLS(IPLS,ISTRA)=.TRUE.
+            IF (.NOT.LOGPLS(IPLS,ISTRA)) LOGPLS(IPLS,ISTRA)=.TRUE.
             IF (EMAX.GT.0.D0) THEN
 C  CONSTANT VELOCITY
               E0=EMAX+ESHET
@@ -1710,13 +1710,13 @@ cdr  from RC processes (e.g. photon emission plus a bulk lower state atom)
 C  NEW (2004) VOLUME-AVERAGED TALLIES
 C  PPPL, EPPL AND THEIR INTEGRALS: ALSO FOR GLOBAL PARTICLE & ENERGY BALANCE
             IF (LPPPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               PPPL(IPLS,NCELLT)=PPPL(IPLS,NCELLT)-WEIGHT
             ENDIF
             IF (LEPPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               EPPL(IPLS,NCELLT)=EPPL(IPLS,NCELLT)-E0*WEIGHT
@@ -1877,43 +1877,43 @@ C                                  OTHERWISE: ONLY ON SPUTTER TALLIES
 C
               SELECT CASE (ITYP)
                 CASE (1)
-                  LOGATM(IATM,ISTRA)=.TRUE.
+                  IF (.NOT.LOGATM(IATM,ISTRA)) LOGATM(IATM,ISTRA)=.TRUE.
                   IF (LPPAT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPAT(IATM,NCELLT)=PPAT(IATM,NCELLT)+WEIGHT
                   ENDIF
                   IF (LEPAT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     EPAT(NCELLT)=EPAT(NCELLT)+E0*WEIGHT
                   ENDIF
                 CASE (2)
-                  LOGMOL(IMOL,ISTRA)=.TRUE.
+                  IF (.NOT.LOGMOL(IMOL,ISTRA)) LOGMOL(IMOL,ISTRA)=.TRUE.
                   IF (LPPML) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPML(IMOL,NCELLT)=PPML(IMOL,NCELLT)+WEIGHT
                   ENDIF
                   IF (LEPML) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     EPML(NCELLT)=EPML(NCELLT)+E0*WEIGHT
                   ENDIF
                 CASE (3)
-                  LOGION(IION,ISTRA)=.TRUE.
+                  IF (.NOT.LOGION(IION,ISTRA)) LOGION(IION,ISTRA)=.TRUE.
                   IF (LPPIO) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPIO(IION,NCELLT)=PPIO(IION,NCELLT)+WEIGHT
                   ENDIF
                   IF (LEPIO) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     EPIO(NCELLT)=EPIO(NCELLT)+E0*WEIGHT
@@ -1989,43 +1989,43 @@ C                                  OTHERWISE: ONLY ON SPUTTER TALLIES
 C
               SELECT CASE (ITYP)
                 CASE (1)
-                  LOGATM(IATM,ISTRA)=.TRUE.
+                  IF (.NOT.LOGATM(IATM,ISTRA)) LOGATM(IATM,ISTRA)=.TRUE.
                   IF (LPPAT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPAT(IATM,NCELLT)=PPAT(IATM,NCELLT)+WEIGHT
                   ENDIF
                   IF (LEPAT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     EPAT(NCELLT)=EPAT(NCELLT)+E0*WEIGHT
                   ENDIF
                 CASE (2)
-                  LOGMOL(IMOL,ISTRA)=.TRUE.
+                  IF (.NOT.LOGMOL(IMOL,ISTRA)) LOGMOL(IMOL,ISTRA)=.TRUE.
                   IF (LPPML) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPML(IMOL,NCELLT)=PPML(IMOL,NCELLT)+WEIGHT
                   ENDIF
                   IF (LEPML) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     EPML(NCELLT)=EPML(NCELLT)+E0*WEIGHT
                   ENDIF
                 CASE (3)
-                  LOGION(IION,ISTRA)=.TRUE.
+                  IF (.NOT.LOGION(IION,ISTRA)) LOGION(IION,ISTRA)=.TRUE.
                   IF (LPPIO) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPIO(IION,NCELLT)=PPIO(IION,NCELLT)+WEIGHT
                   ENDIF
                   IF (LEPIO) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     EPIO(NCELLT)=EPIO(NCELLT)+E0*WEIGHT
@@ -2126,7 +2126,7 @@ c           DUMV(3)=0._DP
             CALL EIRENE_VELOCX(NCELL,VXO,VYO,VZO,VO,IO,NO,VELQ,NFLAG,
      .                         IDUM,DUMT,DUMV)
             E0=VELQ*CVRSSP(IPLS)
-            LOGPLS(IPLS,ISTRA)=.TRUE.
+            IF (.NOT.LOGPLS(IPLS,ISTRA)) LOGPLS(IPLS,ISTRA)=.TRUE.
 #if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
 !$OMP ATOMIC
 #endif
@@ -2140,13 +2140,13 @@ c           DUMV(3)=0._DP
 #endif
             ETOTP(ISTRA)=ETOTP(ISTRA)-E0*WEIGHT
             IF (LPPPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               PPPL(IPLS,NCELLT)=PPPL(IPLS,NCELLT)-WEIGHT
             ENDIF
             IF (LEPPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               EPPL(IPLS,NCELLT)=EPPL(IPLS,NCELLT)-E0*WEIGHT
@@ -2214,7 +2214,8 @@ C  IS THERE A BULK SECONDARY ?
               ITYP_B1=4
               IPLS_B1=NPLPRC(IRRC)
               IF (IPLS_B1.LE.0.OR.IPLS_B1.GT.NPLSI) GOTO 999
-              LOGPLS(IPLS_B1,ISTRA)=.TRUE.
+              IF (.NOT.LOGPLS(IPLS_B1,ISTRA))
+     .  LOGPLS(IPLS_B1,ISTRA)=.TRUE.
               WEIGHT_B1=WEIGHT
               E0_B1=E0
               GOTO 570
@@ -2255,7 +2256,8 @@ C   BULK SECONDARY ?
               ITYP_B2=4
               IPLS_B2=NPLPRC_2(IRRC)
               IF (IPLS_B2.LE.0.OR.IPLS_B2.GT.NPLSI) GOTO 999
-              LOGPLS(IPLS_B2,ISTRA)=.TRUE.
+              IF (.NOT.LOGPLS(IPLS_B2,ISTRA))
+     .  LOGPLS(IPLS_B2,ISTRA)=.TRUE.
               WEIGHT_B2=WEIGHT
               E0_B2=E0
               GOTO 580
@@ -2413,60 +2415,60 @@ C
 C  VOLUME TALLIES FOR TEST SECONDARIES FROM INITIAL BULK PARTICLES
           SELECT CASE (ITYP)
             CASE (1)
-              LOGATM(IATM,ISTRA)=.TRUE.
+              IF (.NOT.LOGATM(IATM,ISTRA)) LOGATM(IATM,ISTRA)=.TRUE.
               IF (LPPAT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PPAT(IATM,NCELLT)=PPAT(IATM,NCELLT)+WEIGHT
               ENDIF
               IF (LEPAT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 EPAT(NCELLT)=EPAT(NCELLT)+E0*WEIGHT
               ENDIF
               LAST_EVENT%ISPEZ = IATM
             CASE (2)
-              LOGMOL(IMOL,ISTRA)=.TRUE.
+              IF (.NOT.LOGMOL(IMOL,ISTRA)) LOGMOL(IMOL,ISTRA)=.TRUE.
               IF (LPPML) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PPML(IMOL,NCELLT)=PPML(IMOL,NCELLT)+WEIGHT
               ENDIF
               IF (LEPML) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 EPML(NCELLT)=EPML(NCELLT)+E0*WEIGHT
               ENDIF
               LAST_EVENT%ISPEZ = IMOL
             CASE (3)
-              LOGION(IION,ISTRA)=.TRUE.
+              IF (.NOT.LOGION(IION,ISTRA)) LOGION(IION,ISTRA)=.TRUE.
               IF (LPPIO) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PPIO(IION,NCELLT)=PPIO(IION,NCELLT)+WEIGHT
               ENDIF
               IF (LEPIO) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 EPIO(NCELLT)=EPIO(NCELLT)+E0*WEIGHT
               ENDIF
               LAST_EVENT%ISPEZ = IION
             CASE (0)
-              LOGPHOT(IPHOT,ISTRA)=.TRUE.
+              IF (.NOT.LOGPHOT(IPHOT,ISTRA)) LOGPHOT(IPHOT,ISTRA)=.TRUE.
               IF (LPPPHT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PPPHT(IPHOT,NCELLT)=PPPHT(IPHOT,NCELLT)+WEIGHT
               ENDIF
               IF (LEPPHT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 EPPHT(NCELLT)=EPPHT(NCELLT)+E0*WEIGHT
@@ -2475,32 +2477,32 @@ C  VOLUME TALLIES FOR TEST SECONDARIES FROM INITIAL BULK PARTICLES
           END SELECT
 C  TALLIES FOR BULK-SECONDARIES (IF ANY)
           IF (ITYP_B1.EQ.4) THEN
-            LOGPLS(IPLS_B1,ISTRA)=.TRUE.
+            IF (.NOT.LOGPLS(IPLS_B1,ISTRA)) LOGPLS(IPLS_B1,ISTRA)=.TRUE.
             IF (LPPPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               PPPL(IPLS_B1,NCELLT)=PPPL(IPLS_B1,NCELLT)+
      .                                      WEIGHT_B1
             ENDIF
             IF (LEPPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               EPPL(IPLS_B1,NCELLT)=EPPL(IPLS_B1,NCELLT)+
      .                                      E0_B1*WEIGHT_B1
             ENDIF
           ELSEIF (ITYP_B2.EQ.4) THEN
-            LOGPLS(IPLS_B2,ISTRA)=.TRUE.
+            IF (.NOT.LOGPLS(IPLS_B2,ISTRA)) LOGPLS(IPLS_B2,ISTRA)=.TRUE.
             IF (LPPPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               PPPL(IPLS_B2,NCELLT)=PPPL(IPLS_B2,NCELLT)+
      .                                      WEIGHT_B2
             ENDIF
             IF (LEPPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               EPPL(IPLS_B2,NCELLT)=EPPL(IPLS_B2,NCELLT)+

@@ -138,13 +138,13 @@ C
 C  PARTICLE, MOMENTUM AND ENERGY DENSITY ESTIMATORS
 C
         IF (LEDENPH) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
           EDENPH(IPHOT,IRD)=EDENPH(IPHOT,IRD)+WTRE0
         ENDIF
         IF (LPDENPH) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
           PDENPH(IPHOT,IRD)=PDENPH(IPHOT,IRD)+WTR
@@ -152,19 +152,19 @@ C
         IF (LEDENPH.OR.LPDENPH) LMETSP(IPHOT)=.TRUE.
 
         IF (LVXDENPH) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
           VXDENPH(IPHOT,IRD)=VXDENPH(IPHOT,IRD)+WTRV*VELX
         ENDIF
         IF (LVYDENPH) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
           VYDENPH(IPHOT,IRD)=VYDENPH(IPHOT,IRD)+WTRV*VELY
         ENDIF
         IF (LVZDENPH) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
           VZDENPH(IPHOT,IRD)=VZDENPH(IPHOT,IRD)+WTRV*VELZ
@@ -195,14 +195,14 @@ cdr This perfectly cancels the source rate. This is an "idle" Monte Carlo partic
 ! In case UPDATE is called at any other instance (no collision in cell IRD): score with a zero weight (do not score)
           IF ((IFLAG == 4).OR.(IFLAG == 5)) THEN
             IF (LPPHPHT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               PPHPHT(IPHOT,IRD)=PPHPHT(IPHOT,IRD)-WEIGHT
               IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                 PPHPHT2(1:NPHOT,0:NPHOT) => PPHPHT(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PPHPHT2(IPHOT,IPHOT)=PPHPHT2(IPHOT,IPHOT)-WEIGHT
@@ -210,7 +210,7 @@ cdr This perfectly cancels the source rate. This is an "idle" Monte Carlo partic
                 LMETSP2(IPHOT,0)=.TRUE.
                 LMETSP2(IPHOT,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PPHPHT(IPHOT+IPHOT*NPHOT,IRD) =
@@ -221,7 +221,7 @@ cdr This perfectly cancels the source rate. This is an "idle" Monte Carlo partic
               END IF
             ENDIF
             IF (LEPHPHT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               EPHPHT(IRD)=EPHPHT(IRD)-WEIGHT*E0
@@ -234,14 +234,14 @@ cdr This perfectly cancels the source rate. This is an "idle" Monte Carlo partic
 ! use tracklength estimator
           WTRSIG=WTR*(SIGTOT-SIGBGK)
           IF (LPPHPHT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             PPHPHT(IPHOT,IRD)=PPHPHT(IPHOT,IRD)-WTRSIG
             IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
               PPHPHT2(1:NPHOT,0:NPHOT) => PPHPHT(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               PPHPHT2(IPHOT,IPHOT)=PPHPHT2(IPHOT,IPHOT)-WTRSIG
@@ -249,7 +249,7 @@ cdr This perfectly cancels the source rate. This is an "idle" Monte Carlo partic
               LMETSP2(IPHOT,0)=.TRUE.
               LMETSP2(IPHOT,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               PPHPHT(IPHOT+IPHOT*NPHOT,IRD) =
@@ -260,7 +260,7 @@ cdr This perfectly cancels the source rate. This is an "idle" Monte Carlo partic
             END IF
           ENDIF
           IF (LEPHPHT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             EPHPHT(IRD)=EPHPHT(IRD)-WTRSIG*E0
@@ -279,7 +279,7 @@ cdr       if(IRPH == 0) cycle
 cdr
           IPLS=PHV_LGPHOT(IPHOT,IAPH,1)
 cdr       UPDF=PHV_LGPHOT(IPHOT,IAPH,4)
-          LOGPLS(IPLS,ISTRA)=.TRUE.
+          IF (.NOT.LOGPLS(IPLS,ISTRA)) LOGPLS(IPLS,ISTRA)=.TRUE.
 C
           WTRSIG=WTR*SIGVPH(IRPH)
 C
@@ -288,14 +288,14 @@ C  COMPENSATE PRE-COLLISION RATES HERE
 C
           IF (PHV_IESTOTPH(iphot,IRPH,1).NE.0) THEN
             IF (LPPHPHT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               PPHPHT(IPHOT,IRD)=PPHPHT(IPHOT,IRD)+WTRSIG
               IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                 PPHPHT2(1:NPHOT,0:NPHOT) => PPHPHT(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PPHPHT2(IPHOT,IPHOT)=PPHPHT2(IPHOT,IPHOT)+WTRSIG
@@ -303,7 +303,7 @@ C
                 LMETSP2(IPHOT,0)=.TRUE.
                 LMETSP2(IPHOT,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PPHPHT(IPHOT+IPHOT*NPHOT,IRD) =
@@ -321,14 +321,14 @@ C
 cdr  if(ipls > 0) then
 cdr  do this check in initialisation, only once
             IF (LPPHPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
               PPHPL(IPLS,IRD)=PPHPL(IPLS,IRD)-WTRSIG
               IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                 PPHPL2(1:NPLS,0:NPHOT) => PPHPL(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PPHPL2(IPLS,IPHOT)=PPHPL2(IPLS,IPHOT)-WTRSIG
@@ -336,7 +336,7 @@ cdr  do this check in initialisation, only once
                 LMETSP2(IPLS,0)=.TRUE.
                 LMETSP2(IPLS,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                 PPHPL(IPLS+IPHOT*NPLS,IRD) =
@@ -357,16 +357,16 @@ C  FIRST SECONDARY:
               IF (PHV_N1STOTPH(iphot,IRPH,1).EQ.1) THEN
                 IAT1=PHV_N1STOTPH(iphot,IRPH,2)
                 INUM=PHV_N1STOTPH(iphot,IRPH,3)
-                LOGATM(IAT1,ISTRA)=.TRUE.
+                IF (.NOT.LOGATM(IAT1,ISTRA)) LOGATM(IAT1,ISTRA)=.TRUE.
                 IF (LPPHAT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PPHAT(IAT1,IRD)= PPHAT(IAT1,IRD)+WTRSIG*INUM
                   IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                     PPHAT2(1:NATM,0:NPHOT) => PPHAT(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHAT2(IAT1,IPHOT)=PPHAT2(IAT1,IPHOT)+WTRSIG*INUM
@@ -374,7 +374,7 @@ C  FIRST SECONDARY:
                     LMETSP2(IAT1,0)=.TRUE.
                     LMETSP2(IAT1,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHAT(IAT1+IPHOT*NATM,IRD) =
@@ -388,16 +388,16 @@ C  FIRST SECONDARY:
               ELSEIF (PHV_N1STOTPH(iphot,IRPH,1).EQ.2) THEN
                 IML1=PHV_N1STOTPH(iphot,IRPH,2)
                 INUM=PHV_N1STOTPH(iphot,IRPH,3)
-                LOGMOL(IML1,ISTRA)=.TRUE.
+                IF (.NOT.LOGMOL(IML1,ISTRA)) LOGMOL(IML1,ISTRA)=.TRUE.
                 IF (LPPHML) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PPHML(IML1,IRD)= PPHML(IML1,IRD)+WTRSIG*INUM
                   IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                     PPHML2(1:NMOL,0:NPHOT) => PPHML(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHML2(IML1,IPHOT)=PPHML2(IML1,IPHOT)+WTRSIG*INUM
@@ -405,7 +405,7 @@ C  FIRST SECONDARY:
                     LMETSP2(IML1,0)=.TRUE.
                     LMETSP2(IML1,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHML(IML1+IPHOT*NMOL,IRD) =
@@ -419,16 +419,16 @@ C  FIRST SECONDARY:
               ELSEIF (PHV_N1STOTPH(iphot,IRPH,1).EQ.3) THEN
                 IIO1=PHV_N1STOTPH(iphot,IRPH,2)
                 INUM=PHV_N1STOTPH(iphot,IRPH,3)
-                LOGION(IIO1,ISTRA)=.TRUE.
+                IF (.NOT.LOGION(IIO1,ISTRA)) LOGION(IIO1,ISTRA)=.TRUE.
                 IF (LPPHIO) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PPHIO(IIO1,IRD)= PPHIO(IIO1,IRD)+WTRSIG*INUM
                   IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                     PPHIO2(1:NION,0:NPHOT) => PPHIO(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHIO2(IIO1,IPHOT)=PPHIO2(IIO1,IPHOT)+WTRSIG*INUM
@@ -436,7 +436,7 @@ C  FIRST SECONDARY:
                     LMETSP2(IIO1,0)=.TRUE.
                     LMETSP2(IIO1,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHIO(IIO1+IPHOT*NION,IRD) =
@@ -451,16 +451,16 @@ C  FIRST SECONDARY:
                 IPL1=PHV_N1STOTPH(iphot,IRPH,2)
 C               INUM=PHV_N1STOTPH(iphot,IRPH,3)
                 INUM=1
-                LOGPLS(IPL1,ISTRA)=.TRUE.
+                IF (.NOT.LOGPLS(IPL1,ISTRA)) LOGPLS(IPL1,ISTRA)=.TRUE.
                 IF (LPPHPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PPHPL(IPL1,IRD)= PPHPL(IPL1,IRD)+WTRSIG*INUM
                   IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                     PPHPL2(1:NPLS,0:NPHOT) => PPHPL(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHPL2(IPL1,IPHOT)=PPHPL2(IPL1,IPHOT)+WTRSIG*INUM
@@ -468,7 +468,7 @@ C               INUM=PHV_N1STOTPH(iphot,IRPH,3)
                     LMETSP2(IPL1,0)=.TRUE.
                     LMETSP2(IPL1,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHPL(IPL1+IPHOT*NPLS,IRD) =
@@ -491,16 +491,17 @@ csw added branch
                 inum=phv_n1stotph(iphot,IRPH,3)
 cdr  test iph1 > 0 only once, in initialisation. here: removed
                 if ((inum > 0) .and. (iph1 > 0)) then
-                  logphot(iph1,istra)=.true.
+                  IF (.NOT.logphot(iph1,istra))
+     .  logphot(iph1,istra)=.TRUE.
                   IF (LPPHPHT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHPHT(iph1,ird)=PPHPHT(iph1,ird)+wtrsig*inum
                     IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                       PPHPHT2(1:NPHOT,0:NPHOT) => PPHPHT(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                       PPHPHT2(iph1,iphot)=PPHPHT2(iph1,iphot)+
@@ -510,7 +511,7 @@ cdr  test iph1 > 0 only once, in initialisation. here: removed
                       LMETSP2(IPH1,0)=.TRUE.
                       LMETSP2(IPH1,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHPHT(IPH1+IPHOT*NPHOT,IRD) =
@@ -531,16 +532,16 @@ C  SECOND SECONDARY:
               IF (PHV_N2NDOTPH(iphot,IRPH,1).EQ.1) THEN
                 IAT2=PHV_N2NDOTPH(iphot,IRPH,2)
                 INUM=PHV_N2NDOTPH(iphot,IRPH,3)
-                LOGATM(IAT2,ISTRA)=.TRUE.
+                IF (.NOT.LOGATM(IAT2,ISTRA)) LOGATM(IAT2,ISTRA)=.TRUE.
                 IF (LPPHAT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PPHAT(IAT2,IRD)= PPHAT(IAT2,IRD)+WTRSIG*INUM
                   IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                     PPHAT2(1:NATM,0:NPHOT) => PPHAT(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHAT2(IAT2,IPHOT)=PPHAT2(IAT2,IPHOT)+WTRSIG*INUM
@@ -548,7 +549,7 @@ C  SECOND SECONDARY:
                     LMETSP2(IAT2,0)=.TRUE.
                     LMETSP2(IAT2,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHAT(IAT2+IPHOT*NATM,IRD) =
@@ -562,16 +563,16 @@ C  SECOND SECONDARY:
               ELSEIF (PHV_N2NDOTPH(iphot,IRPH,1).EQ.2) THEN
                 IML2=PHV_N2NDOTPH(iphot,IRPH,2)
                 INUM=PHV_N2NDOTPH(iphot,IRPH,3)
-                LOGMOL(IML2,ISTRA)=.TRUE.
+                IF (.NOT.LOGMOL(IML2,ISTRA)) LOGMOL(IML2,ISTRA)=.TRUE.
                 IF (LPPHML) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PPHML(IML2,IRD)= PPHML(IML2,IRD)+WTRSIG*INUM
                   IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                     PPHML2(1:NMOL,0:NPHOT) => PPHML(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHML2(IML2,IPHOT)=PPHML2(IML2,IPHOT)+WTRSIG*INUM
@@ -579,7 +580,7 @@ C  SECOND SECONDARY:
                     LMETSP2(IML2,0)=.TRUE.
                     LMETSP2(IML2,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHML(IML2+IPHOT*NMOL,IRD) =
@@ -593,16 +594,16 @@ C  SECOND SECONDARY:
               ELSEIF (PHV_N2NDOTPH(iphot,IRPH,1).EQ.3) THEN
                 IIO2=PHV_N2NDOTPH(iphot,IRPH,2)
                 INUM=PHV_N2NDOTPH(iphot,IRPH,3)
-                LOGION(IIO2,ISTRA)=.TRUE.
+                IF (.NOT.LOGION(IIO2,ISTRA)) LOGION(IIO2,ISTRA)=.TRUE.
                 IF (LPPHIO) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PPHIO(IIO2,IRD)= PPHIO(IIO2,IRD)+WTRSIG*INUM
                   IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                     PPHIO2(1:NION,0:NPHOT) => PPHIO(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHIO2(IIO2,IPHOT)=PPHIO2(IIO2,IPHOT)+WTRSIG*INUM
@@ -610,7 +611,7 @@ C  SECOND SECONDARY:
                     LMETSP2(IIO2,0)=.TRUE.
                     LMETSP2(IIO2,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHIO(IIO2+IPHOT*NION,IRD) =
@@ -625,16 +626,16 @@ C  SECOND SECONDARY:
                 IPL2=PHV_N2NDOTPH(iphot,IRPH,2)
 C               INUM=PHV_N2NDOTPH(iphot,IRPH,3)
                 INUM=1
-                LOGPLS(IPL2,ISTRA)=.TRUE.
+                IF (.NOT.LOGPLS(IPL2,ISTRA)) LOGPLS(IPL2,ISTRA)=.TRUE.
                 IF (LPPHPL) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   PPHPL(IPL2,IRD)= PPHPL(IPL2,IRD)+WTRSIG*INUM
                   IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                     PPHPL2(1:NPLS,0:NPHOT) => PPHPL(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHPL2(IPL2,IPHOT)=PPHPL2(IPL2,IPHOT)+WTRSIG*INUM
@@ -642,7 +643,7 @@ C               INUM=PHV_N2NDOTPH(iphot,IRPH,3)
                     LMETSP2(IPL2,0)=.TRUE.
                     LMETSP2(IPL2,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHPL(IPL2+IPHOT*NPLS,IRD) =
@@ -664,16 +665,17 @@ csw added branch
                 inum=phv_n2ndotph(iphot,IRPH,3)
 cdr test iph2 > 0 removed, to be done only once in initialisation
                 if ((inum > 0) .and. (iph2 > 0)) then
-                  logphot(iph2,istra)=.true.
+                  IF (.NOT.logphot(iph2,istra))
+     .  logphot(iph2,istra)=.TRUE.
                   IF (LPPHPHT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     PPHPHT(iph2,ird)=PPHPHT(iph2,ird)+wtrsig*inum
                     IF (NLSPCSCL_PHOT) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
                       PPHPHT2(1:NPHOT,0:NPHOT) => PPHPHT(:,IRD)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                       PPHPHT2(iph2,IPHOT)=PPHPHT2(iph2,IPHOT)+
@@ -683,7 +685,7 @@ cdr test iph2 > 0 removed, to be done only once in initialisation
                       LMETSP2(IPH2,0)=.TRUE.
                       LMETSP2(IPH2,IPHOT)=.TRUE.
 #else
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                       PPHPHT(IPH2+IPHOT*NPHOT,IRD) =
@@ -705,7 +707,7 @@ C  COLLISION ESTIMATOR IN SUBR. COLLIDE ?
 C  COMPENSATE PRE-COLLISION RATES HERE
 C
           IF (LEPHPHT.AND.(PHV_IESTOTph(iphot,IRPH,3).NE.0)) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
             EPHPHT(IRD)=EPHPHT(IRD)          +WTRSIG*E0
@@ -754,9 +756,9 @@ cdr         ELSEIF (PHV_N1STOTPH(iphot,IRPH,1).EQ.0) THEN
                 IPH1=PHV_N1STOTPH(iphot,IRPH,2)
                 INUM=PHV_N1STOTPH(iphot,IRPH,2)
 cdr  if(iph1 > 0) then abfrage hier raus, nur in initialisation
-                LOGPHOT(IPH1,ISTRA)=.TRUE.
+                IF (.NOT.LOGPHOT(IPH1,ISTRA)) LOGPHOT(IPH1,ISTRA)=.TRUE.
                 IF (LEPHPHT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                   EPHPHT(IRD)=EPHPHT(IRD) +WTRSIG*E0*INUM
@@ -795,9 +797,10 @@ cdr         ELSEIF (PHV_N2NDOTPH(iphot,IRPH,1).EQ.0) THEN
                 INUM=PHV_N2NDOTPH(iphot,IRPH,3)
 cdr if(iph2 > 0) then  ! dieser test nur in initialisation phase
                 if ((inum > 0) .and. (iph2 > 0)) then
-                  LOGPHOT(IPH2,ISTRA)=.TRUE.
+                  IF (.NOT.LOGPHOT(IPH2,ISTRA))
+     .  LOGPHOT(IPH2,ISTRA)=.TRUE.
                   IF (LEPHPHT) THEN
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP ATOMIC
 #endif
                     EPHPHT(IRD) = EPHPHT(IRD)+WTRSIG*E0*INUM

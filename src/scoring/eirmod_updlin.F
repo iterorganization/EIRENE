@@ -145,14 +145,14 @@ cdr          For the time being we only use the parallel component here.
 CDR  the present trajectory has visited NCLMT (coarse) scoring cells
              IR = ICLMT(ICO)
 
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP CRITICAL
 #endif
              COPV(ICP+IPL,IR) = 0._DP
              IF (LPAPL) COPV(ICP+IPL,IR)=COPV(ICP+IPL,IR)+PAPL(IPL,IR)
              IF (LPIPL) COPV(ICP+IPL,IR)=COPV(ICP+IPL,IR)+PIPL(IPL,IR)
              IF (LPMPL) COPV(ICP+IPL,IR)=COPV(ICP+IPL,IR)+PMPL(IPL,IR)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP END CRITICAL
 #endif
              IF (LPAPL.OR.LPMPL.OR.LPIPL) LMETSP(NMTSP+ICP+IPL)=.TRUE.
@@ -169,7 +169,7 @@ CDR  the present trajectory has visited NCLMT (coarse) scoring cells
            DO ICO = 1,NCLMT
              IR = ICLMT(ICO)
 
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP CRITICAL
 #endif
              COPV(ICP2+IPL,IR) = 0._DP
@@ -179,7 +179,7 @@ CDR  the present trajectory has visited NCLMT (coarse) scoring cells
      .                      COPV(ICP2+IPL,IR)+MIPL_VEC(IPL,IR)
              IF (LMMPL_VEC) COPV(ICP2+IPL,IR)=
      .                      COPV(ICP2+IPL,IR)+MMPL_VEC(IPL,IR)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP END CRITICAL
 #endif
              IF (LMAPL_VEC.OR.LMMPL_VEC.OR.LMIPL_VEC)
@@ -194,14 +194,14 @@ CDR  the present trajectory has visited NCLMT (coarse) scoring cells
       DO ICO = 1,NCLMT
         IR = ICLMT(ICO)
 
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP CRITICAL
 #endif
         COPV(ICP5+1,IR) = 0._DP
         IF (LEAEL) COPV(ICP5+1,IR)=COPV(ICP5+1,IR)+EAEL(IR)
         IF (LEIEL) COPV(ICP5+1,IR)=COPV(ICP5+1,IR)+EIEL(IR)
         IF (LEMEL) COPV(ICP5+1,IR)=COPV(ICP5+1,IR)+EMEL(IR)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP END CRITICAL
 #endif
         IF (LEAEL.OR.LEMEL.OR.LEIEL) LMETSP(NMTSP+ICP5+1)=.TRUE.
@@ -218,14 +218,14 @@ CDR  the present trajectory has visited NCLMT (coarse) scoring cells
             IR = ICLMT(ICO)
 
 
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP CRITICAL
 #endif
             COPV(ICP3+IPL,IR) = 0._DP
             IF (LEAPL) COPV(ICP3+IPL,IR)=COPV(ICP3+IPL,IR)+EAPL(IPL,IR)
             IF (LEIPL) COPV(ICP3+IPL,IR)=COPV(ICP3+IPL,IR)+EIPL(IPL,IR)
             IF (LEMPL) COPV(ICP3+IPL,IR)=COPV(ICP3+IPL,IR)+EMPL(IPL,IR)
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP END CRITICAL
 #endif
             IF (LEAPL.OR.LEMPL.OR.LEIPL) LMETSP(NMTSP+ICP3+IPL)=.TRUE.
@@ -244,7 +244,7 @@ CDR  the present trajectory has visited NCLMT (coarse) scoring cells
           DO ICO = 1,NCLMT
             IR = ICLMT(ICO)
 
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP CRITICAL
 #endif
             COPV(ICP4+IPL,IR) = 0._DP
@@ -252,7 +252,7 @@ CDR  the present trajectory has visited NCLMT (coarse) scoring cells
      .          - UAH(IPL,IR) * COPV(ICP2+IPL,IR)*      ! UA*SMO
      .           cveli2/amua*2._DP * SIGN(1._DP,UAH(IPL,IR))
      .          + EKIN(IPL,IR) * COPV(ICP+IPL,IR)       ! EKIN*SNI
-#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+#if ( defined(USE_EXT_OPENMP) || ( defined(USE_OPENMP) && defined(EIRENE_SHARED_TALLIES) ) )
 !$OMP END CRITICAL
 #endif
             IF (LEAPL.OR.LEMPL.OR.LEIPL) LMETSP(NMTSP+ICP4+IPL)=.TRUE.
