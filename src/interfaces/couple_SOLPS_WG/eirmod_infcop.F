@@ -286,7 +286,7 @@ C
       INTEGER, ALLOCATABLE :: JDUMMY(:)
 C
       CHARACTER(72) :: ZEILE
-      LOGICAL :: L1, L2, FOUND, IFBOUND
+      LOGICAL :: L1, L2, FOUND
       EXTERNAL :: EIRENE_HEADNG, EIRENE_LEER, EIRENE_EXIT_OWN,
      .            EIRENE_GEOMD, EIRENE_GEOUSR,
      .            EIRENE_INDMAP, EIRENE_PLASM, EIRENE_SNEIGH,
@@ -746,36 +746,12 @@ CVK CORRECT IGJUM1 AND IGJUM3 FOR TRIANGLES OUTSIDE STANDARD (B2) MESH
 
       WRITE(iunout,*) 'IF0COP: CHECKING IGJUM3 FROM SETTINGS IN GEOUSR'
       DO ITRI=1,NTRII
-
-C SET FLAG FOR BOUNDARY CELLS
-c ifbound=t means: TRIANGULAR CELL NO. ITRI has AT LEAST ONE neighbor IT, which
-c                  is not part of the STANDARD (polygonal) grid
-
-        IFBOUND=.FALSE.
-        DO IS=1,3
-          IT=NCHBAR(IS,ITRI)
-          IF(IT.GT.0) THEN
-            IF(IXTRI(IT).LE.0) THEN
-              IFBOUND=.TRUE.
-              EXIT
-            END IF
-          END IF
-        END DO
-
         DO I=1,NLIM
-C SWITCHING ON ADDITIONAL SURFACE CHECKING FOR TRIANGULAR CELL ITRI (OUTSIDE B2 MESH)
-          IF(IXTRI(ITRI).LE.0.AND.IGJUM0(I).EQ.0) THEN
+C SWITCHING ON ADDITIONAL SURFACE CHECKING FOR TRIANGULAR CELL ITRI
+          IF(IGJUM0(I).EQ.0) THEN
             if (IGJUM3(ITRI,I).ne.0) then
               if (trcint.and.trcsur)
      .         write (iunout,*) 'activated itri,i, 1', itri,i
-              IGJUM3(ITRI,I)=0
-            endif
-          END IF
-C SWITCHING ON ADDITIONAL SURFACE CHECKING FOR BOUNDARY CELL ITRI OF B2 GRID
-          IF(IFBOUND.AND.IGJUM0(I).EQ.0) THEN
-            if (IGJUM3(ITRI,I).ne.0) then
-              if (trcint.and.trcsur)
-     .         write (iunout,*) 'activated itri,i, 2', itri,i
               IGJUM3(ITRI,I)=0
             endif
           END IF
