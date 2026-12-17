@@ -763,8 +763,8 @@ c                  is not part of the STANDARD (polygonal) grid
         END DO
 
         DO I=1,NLIM
-C SWITCHING ON ADDITIONAL SURFACE CHECKING FOR TRIANGULAR CELL ITRI (OUTSIDE B2 MESH)
-          IF(IXTRI(ITRI).LE.0.AND.IGJUM0(I).EQ.0) THEN
+C SWITCHING ON ADDITIONAL SURFACE CHECKING FOR TRIANGULAR CELL ITRI
+          IF(IGJUM0(I).EQ.0) THEN
             if (IGJUM3(ITRI,I).ne.0) then
               if (trcint.and.trcsur)
      .         write (iunout,*) 'activated itri,i, 1', itri,i
@@ -778,12 +778,6 @@ C SWITCHING ON ADDITIONAL SURFACE CHECKING FOR BOUNDARY CELL ITRI OF B2 GRID
      .         write (iunout,*) 'activated itri,i, 2', itri,i
               IGJUM3(ITRI,I)=0
             endif
-          END IF
-C  MAKE ACTIVE ADDITIONAL SURFACES VISIBLE FROM B2 PLASMA CELLS
-C  Wide-grid cells are all B2 cells, so block-3b surfaces must not be
-C  hidden by IGJUM3 just because they are not assigned to INMTI sides.
-          IF (IXTRI(ITRI).GT.0 .AND. IGJUM0(I).EQ.0) THEN
-            IGJUM3(ITRI,I)=0
           END IF
         END DO
       END DO
