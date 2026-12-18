@@ -5015,14 +5015,23 @@ C
 
       if (associated(p)) then
         call json%get(p,'NPRNLI',nprnli_in,found)
+        call json%get(p,'NINITL_READ',ninitl_read,found)
+        call json%get(p,'NPRMUL',nprmul,found)
+        !ap The three lines above reproduce the behaviour of read_fixform.F
+        ! In addition, the extra variable DEFAULT_TIME_HORIZON is
+        ! read here
         call json%get(p,'DEFAULT_TIME_HORIZON',ldef_time_horizon,found)
-        if (nprnli_in > 0) then
-          call json%get(p,'NINITL_READ',ninitl_read,found)
-          call json%get(p,'NPRMUL',nprmul,found)
-        else
-          ninitl_read = 0
-          nprmul = 0
-        end if
+        
+        ! The original code of this routine is left below for reference.
+        ! It can be removed.
+
+        !if (nprnli_in > 0) then
+        !  call json%get(p,'NINITL_READ',ninitl_read,found)
+        !  call json%get(p,'NPRMUL',nprmul,found)
+        !else
+        !  ninitl_read = 0
+        !  nprmul = 0
+        !end if
       end if
 
       nprnli = nprnli_in
