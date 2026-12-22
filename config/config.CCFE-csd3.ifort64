@@ -31,7 +31,7 @@ ifndef COMPILER_REDEF
  endif
 endif
 
-INCMOD  = -I${OBJDIR}
+INCMOD  = -I
 
 ifdef LD_GR
 ifdef LD_GKS

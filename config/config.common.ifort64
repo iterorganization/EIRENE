@@ -87,7 +87,7 @@ ifndef COMPILER_REDEF
   LDOPTS += -i_dynamic
  endif
 else
- INCMOD   = -B
+ INCMOD   = -I
  OBJDEST  = -J${OBJDIR} -o $@
  GFORTRAN_MAJOR_VERSION = $(shell ${FC} --version | head -1 | awk '{printf "%s ",$$NF,"\n"}' | cut -d '.' -f 1 )
  GFORTRAN_MINOR_VERSION = $(shell ${FC} --version | head -1 | awk '{printf "%s ",$$NF,"\n"}' | cut -d '.' -f 2 )

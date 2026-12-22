@@ -36,7 +36,7 @@ endif
 
 LDLIBS    = -L/usr/local/lib -L/usr/X11R6/lib
 
-INCMOD    = -B
+INCMOD    = -I
 
 COMPILE   = ${FC} -c ${FCOPTS} ${INCMOD}${OBJDIR}
 

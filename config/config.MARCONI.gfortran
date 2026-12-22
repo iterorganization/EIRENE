@@ -31,7 +31,7 @@ ifdef SOLPS_MPI
 LDLIBS   += ${LD_MPI}
 endif
 
-INCMOD    = -B
+INCMOD    = -I
 
 COMPILE   = ${FC} -c ${FCOPTS} ${INCMOD}${OBJDIR}
 

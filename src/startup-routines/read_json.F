@@ -5017,7 +5017,8 @@ C
         call json%get(p,'NPRNLI',nprnli_in,found)
         call json%get(p,'NINITL_READ',ninitl_read,found)
         call json%get(p,'NPRMUL',nprmul,found)
-        !ap The three lines above reproduce the behaviour of read_fixform.F
+        !ap The three lines above reproduce
+        ! the behaviour of read_fixform.F
         ! In addition, the extra variable DEFAULT_TIME_HORIZON is
         ! read here
         call json%get(p,'DEFAULT_TIME_HORIZON',ldef_time_horizon,found)
