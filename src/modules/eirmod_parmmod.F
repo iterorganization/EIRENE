@@ -319,10 +319,7 @@ C  MAX SPECIES INDEX IN SURFACE-AVERAGED OUTPUT TALLIES
           NMAX=MAX(NATM,NMOL,NION,NPHOT)
           N2MX=MAX(N2MX,NMAX*(NMAX+1))
         END IF
-
-        IF (NLSPCSPT) THEN
-          N2MX=MAX(N2MX,NMAX*(NMAX+1),NMAX*(NPLS+1))
-        END IF
+        IF (NLSPCSPT) N2MX=MAX(N2MX,N0MX*(N0MX+1))
 
         NSPZ=NPHOT+NATM+NMOL+NION+NPLS  ! TOTAL NUMBER OF MC SPECIES
                                         ! PLUS BULK
@@ -426,13 +423,13 @@ C  NSPZTOT: storage parameter for LMETSP(NSPZTOT) array,
 C           for standard deviation estimators
         NSPZTOTS = NSPZ+NADV+NALV+NCLV+NCPV+NBGV+NSNV
         NSPZTOT = NSPZTOTS + (NATM+NMOL+NION+NPHOT+NPLS)*
-     p                       (NATMP+NMOLP+NION+NPHOTP)
+     p                       (NATMP+NMOLP+NIONP+NPHOTP)
 
 C  NSPZTOTW: storage parameter for LMETSPW(NSPZTOTW) array,
 C            for standard deviation estimators
         NSPZTOTWS = NSPZ+NADS+NALS
         NSPZTOTW = NSPZTOTWS + (NATM+NMOL+NION+NPHOT)*
-     p                        (NATMP+NMOLP+NION+NPHOTP)
+     p                        (NATMP+NMOLP+NIONP+NPHOTP)
 
 C  TOTAL NUMBER OF VOLUME-AVERAGED OUTPUT TALLIES
 C  SET IN SETPRM ACCORDING TO LIVING TALLIES SPECIFIED IN LIVTALV
