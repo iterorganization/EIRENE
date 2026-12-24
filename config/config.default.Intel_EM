@@ -59,7 +59,7 @@ LDEXTRA  = ${LD_JSON}
 
 # new
 
-INCMOD   = -module
+INCMOD   = -I
 MOD      = mod
 OBJDEST  = -o $@
 

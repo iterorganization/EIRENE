@@ -30,7 +30,7 @@ GKS       = ${LD_GR} ${LD_GKS}
 
 LDLIBS    = -L/usr/local/lib
 
-INCMOD    = -B
+INCMOD    = -I
 
 COMPILE   = ${FC} -c ${FCOPTS} ${INCMOD}${OBJDIR}
 

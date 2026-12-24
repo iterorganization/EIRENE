@@ -32,7 +32,7 @@ GKS       = ${LD_GR} ${LD_GKS} -lX11 -lXt
 
 LDLIBS    =
 
-INCMOD    = -B
+INCMOD    = -I
 
 #!!!Local Variables:
 #!!! mode: Makefile

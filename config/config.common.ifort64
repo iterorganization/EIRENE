@@ -29,8 +29,13 @@ ifeq ($(shell `pkg-config --exists json-fortran`; echo $$?),0)
   JSON_INC ?= $(shell pkg-config json-fortran --cflags)
   LD_JSON ?= $(shell pkg-config json-fortran --libs)
 else
-  ifndef SOLPS_CPP
-    DEFINES += -DNO_JSON
+  ifdef LIBJSON
+    JSON_INC ?= -I${LIBJSON}/../include
+    LD_JSON ?= -L${LIBJSON} -ljsonfortran
+  else
+    ifndef SOLPS_CPP
+      DEFINES += -DNO_JSON
+    endif
   endif
 endif
 
@@ -82,7 +87,7 @@ ifndef COMPILER_REDEF
   LDOPTS += -i_dynamic
  endif
 else
- INCMOD   = -B
+ INCMOD   = -I
  OBJDEST  = -J${OBJDIR} -o $@
  GFORTRAN_MAJOR_VERSION = $(shell ${FC} --version | head -1 | awk '{printf "%s ",$$NF,"\n"}' | cut -d '.' -f 1 )
  GFORTRAN_MINOR_VERSION = $(shell ${FC} --version | head -1 | awk '{printf "%s ",$$NF,"\n"}' | cut -d '.' -f 2 )

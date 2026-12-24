@@ -28,7 +28,7 @@ endif
 #LDLIBS   = -L/usr/local/lib -L/usr/X11R6/lib
 LDLIBS    = -L$(shell brew --prefix)/lib -L$(XQUARTZ_HOME)/lib
 
-INCMOD    = -B
+INCMOD    = -I
 
 COMPILE   = ${FC} -c ${FCOPTS} ${INCMOD}${OBJDIR}
 

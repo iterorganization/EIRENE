@@ -19,9 +19,8 @@ endif
 
 ifdef SOLPS_DEBUG
 #FCOPTS   = -g -Mrecursive -C -tp=k8
-FCOPTS    = -g -frange-check -fbounds-check -Wcharacter-truncation -fcheck=all -fbacktrace -ffpe-trap=denormal -ffpe-trap=invalid -ffpe-trap=zero -ftrapv -fsignaling-nans \
+FCOPTS    = -frange-check -fbounds-check -Wcharacter-truncation -ffpe-trap=denormal -fsignaling-nans \
 -Waliasing -Wampersand -Wconversion -Wsurprising -Wc-binding-type -Wintrinsics-std -Wintrinsic-shadow -Wline-truncation -Wtarget-lifetime -Winteger-division -Wreal-q-constant
-CFLAGS    = -g
 endif
 
 GKS       = ${LD_GR} ${LD_GKS} -lX11 -lXt
